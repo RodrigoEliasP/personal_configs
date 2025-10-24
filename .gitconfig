@@ -1,0 +1,22 @@
+[user]
+	name = RodrigoEliasP
+	email = rodrigo.e2003@gmail.com
+[alias]
+	co = checkout
+    c = commit
+    s = stash
+    b = branch
+    cl = clone
+    rb = rebase
+    mg = merge
+    u = push
+    d = pull
+	cp = cherry-pick
+	f = fetch
+	sw = switch
+[core]
+	editor = code -w
+[diff]
+    tool = vscode
+[difftool "vscode"]
+    cmd = code --wait --diff $LOCAL $REMOTE
