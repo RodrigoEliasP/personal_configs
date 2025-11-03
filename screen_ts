@@ -1,0 +1,48 @@
+#!/bin/bash
+set -e
+
+# --- Dependencies ---
+deps=(tesseract-ocr imagemagick scrot xsel)
+
+echo "Checking dependencies..."
+missing=()
+
+for dep in "${deps[@]}"; do
+  if ! command -v "$dep" >/dev/null 2>&1; then
+    missing+=("$dep")
+  fi
+done
+
+if [ ${#missing[@]} -gt 0 ]; then
+  echo "Missing dependencies: ${missing[*]}"
+  if command -v apt >/dev/null 2>&1; then
+    sudo apt update && sudo apt install -y "${missing[@]}"
+  elif command -v pacman >/dev/null 2>&1; then
+    sudo pacman -Sy --noconfirm "${missing[@]}"
+  elif command -v dnf >/dev/null 2>&1; then
+    sudo dnf install -y "${missing[@]}"
+  else
+    echo "❌ Unsupported package manager. Please install manually: ${missing[*]}"
+    exit 1
+  fi
+else
+  echo "✅ All dependencies are installed."
+fi
+
+# --- Main script ---
+select tesseract_lang in eng rus equ; do break; done
+# quick language menu, add more if you need other languages.
+
+SCR_IMG=$(mktemp)
+trap "rm $SCR_IMG*" EXIT
+
+scrot -s $SCR_IMG.png -q 100
+# increase image quality with option -q from default 75 to 100
+
+mogrify -modulate 100,0 -resize 400% $SCR_IMG.png
+#should increase detection rate
+
+tesseract $SCR_IMG.png $SCR_IMG &>/dev/null
+cat $SCR_IMG.txt | xsel -bi
+
+exit
